@@ -18,7 +18,7 @@
        但要等 onload 回调才生效，而主包 2.9MB 解析时主线程被占住，
        回调排到 70 秒后才跑——前一分多钟整站没有样式（字特别大、排版散开）。
        直接 media="all"，样式一到就应用，不用等 JS。 -->
-  <link rel="stylesheet" href="dist/app.v28.3.97.css">
+  <link rel="stylesheet" href="dist/app.v28.3.98.css">
   <!-- v22.2.1 基线 · 开机前置：库名接管 / 图片地址钩子 / 数据库兼容层
        必须内联且在主包之前 —— 主包 defer，而库名接管要抢在它 open 之前生效。 -->
   <script>
@@ -227,33 +227,6 @@
   var broken = '';
   /* 字体上次落盘时的指纹：只有它变了才重写 __FONT__ */
   var fontSig = '';
-  /* v97: 字卡库上次成功落盘的内容签名。以前每次 save 都重写 5266 张字卡，
-     即使一个字都没改；签名相同就跳过，只有事务提交成功才推进签名。 */
-  var groupSig = '';
-
-  /* 不分配巨型 JSON 字符串，直接递归散列字卡库内容；键顺序与数组顺序都参与。 */
-  function groupsSigOf(groups) {
-    var h = 2166136261 >>> 0, count = 0;
-    function str(v) {
-      var s = String(v); count += s.length;
-      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    }
-    function walk(v) {
-      if (v === null) { str('null'); return; }
-      var t = typeof v;
-      if (t === 'string') { str('s' + v.length + ':' + v); return; }
-      if (t === 'number' || t === 'boolean' || t === 'undefined') { str(t + ':' + String(v)); return; }
-      if (Array.isArray(v)) { str('[' + v.length); for (var i = 0; i < v.length; i++) walk(v[i]); str(']'); return; }
-      if (t === 'object') {
-        var ks = Object.keys(v); str('{' + ks.length);
-        for (var j = 0; j < ks.length; j++) { str(ks[j]); walk(v[ks[j]]); }
-        str('}');
-      }
-    }
-    walk(groups);
-    return count + ':' + h;
-  }
-
   /* ---------- A. 读合并 ---------- */
 
   function idbGetAll(db, store) {
@@ -360,7 +333,6 @@
             && (!Array.isArray(tree.groups) || !tree.groups.length)) {
             tree.groups = grec.groups;
           }
-          try { if (Array.isArray(tree.groups)) groupSig = groupsSigOf(tree.groups); } catch (eGS) {}
           /* v28.3.56 · 字体：主树里是 seg://font 引用（或为空）而独立记录在，就补回去。
              独立记录也没了 = 字体文件真的丢了 —— 把引用清掉并留个标记，
              让设置页诚实显示「字体文件丢失」，而不是留着一个空名字装作还在。 */
@@ -465,7 +437,7 @@
   /* 一次写完整份：分段消息 + 剥空的主树 + 独立字卡记录。
    * 三样都在同一个事务里 —— IndexedDB 事务是原子的，不会出现
    * 「主树说字卡在 groups 里，groups 却是空的」这种半截状态。 */
-  function putTree(tx, tree) {
+  function putTree(tx, tree, opts) {
     var at = (tree && tree._savedAt) || Date.now();
     var os = tx.objectStore(MSGS_STORE);
     var chats = (tree && tree.chats) || {};
@@ -478,12 +450,10 @@
       segPut(os, cid, msgs, at, false);
     }
     tx.objectStore(STORE).put(stubOf(tree), 'all');
-    if (Array.isArray(tree.groups)) {
-      var _gsig = groupsSigOf(tree.groups);
-      if (_gsig !== groupSig) {
-        tx.objectStore(STORE).put({ _gs: 1, _savedAt: at, groups: tree.groups }, GROUPS_KEY);
-        tx.addEventListener('complete', function () { groupSig = _gsig; });
-      }
+    /* v98: 默认完整保存字卡；只有明确的已读/切会话轻保存才跳过。
+       不再用 JS 对 5266 张字卡逐字散列，避免每次保存卡数秒。 */
+    if (!(opts && opts.skipGroups === true) && Array.isArray(tree.groups)) {
+      tx.objectStore(STORE).put({ _gs: 1, _savedAt: at, groups: tree.groups }, GROUPS_KEY);
     }
     /* v28.3.56 · 字体：指纹没变就一个字都不写。发一条消息只该动那一段消息，
        不该把 8MB 的字体重新搬一次 —— 这是「发着发着整页重来」的主因之一。 */
@@ -509,10 +479,10 @@
   }
 
   /* 主包 _doSave 里要的形态：给一份 db，返回已经安排好写入的事务 */
-  function save(db, tree) {
+  function save(db, tree, opts) {
     if (broken) throw new Error('这一轮不写库：' + broken);
     var tx = db.transaction([STORE, MSGS_STORE], 'readwrite');
-    return putTree(tx, tree);
+    return putTree(tx, tree, opts);
   }
 
   window.__SEG__ = {
@@ -527,7 +497,7 @@
 })();
 
   </script>
-  <script defer src="dist/app.v28.3.97.js"></script>
+  <script defer src="dist/app.v28.3.98.js"></script>
   <script defer src="feat_oss.v12.js"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -808,7 +778,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v28.3.97.css','dist/app.v28.3.97.js'];
+      var BOOT_FILES = ['dist/app.v28.3.98.css','dist/app.v28.3.98.js'];
 
 
 
