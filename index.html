@@ -18,7 +18,7 @@
        但要等 onload 回调才生效，而主包 2.9MB 解析时主线程被占住，
        回调排到 70 秒后才跑——前一分多钟整站没有样式（字特别大、排版散开）。
        直接 media="all"，样式一到就应用，不用等 JS。 -->
-  <link rel="stylesheet" href="dist/app.v28.3.102.css">
+  <link rel="stylesheet" href="dist/app.v28.3.103.css">
   <!-- v22.2.1 基线 · 开机前置：库名接管 / 图片地址钩子 / 数据库兼容层
        必须内联且在主包之前 —— 主包 defer，而库名接管要抢在它 open 之前生效。 -->
   <script>
@@ -497,7 +497,7 @@
 })();
 
   </script>
-  <script defer src="dist/app.v28.3.102.js"></script>
+  <script defer src="dist/app.v28.3.103.js"></script>
   <script defer src="feat_oss.v13.js"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -778,7 +778,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v28.3.102.css','dist/app.v28.3.102.js'];
+      var BOOT_FILES = ['dist/app.v28.3.103.css','dist/app.v28.3.103.js'];
 
 
 
@@ -3401,6 +3401,17 @@
           </div>
         </div>
 
+        <div class="setting-card fold" data-fold="pickchat">
+          <button type="button" class="fold-hd"><span class="fold-tx"><span class="fold-ti">拾取聊天记录</span><span class="fold-sum" id="matePickChatSum"></span></span><i class="fold-ar">›</i></button>
+          <div class="fold-bd">
+            <div class="check-row"><label class="check-item"><input type="checkbox" id="pickChatOn"><span>允许拾取用户消息<span style="display:block;font-size:11px;color:var(--muted)">角色会随机把你发过的某句话「偷走」，并作为自己的字卡发出来。命中时先落一条「TA 偷走了你的「…」」提示，再发一张 TA 的卡片，卡片里是你原来说的那句。只挑你手打的文字（纯图、表情包、语音、各类卡片不挑），同一句只偷一次。</span></span></label></div>
+            <label class="mate-stp-row">拾取触发概率（全站默认，%）<button type="button" class="stp-min" data-stp="pickChatProb" data-d="-1" aria-label="少一点">−</button><input type="text" id="pickChatProb" min="0" max="100" inputmode="numeric"><button type="button" class="stp-max" data-stp="pickChatProb" data-d="1" aria-label="多一点">+</button></label>
+            <div class="setting-subhead">这一位 TA：<b id="pickChatWho">这一位</b></div>
+            <label class="mate-stp-row">这一位的触发概率（%）<button type="button" class="stp-min" data-stp="pickChatByProb" data-d="-1" aria-label="少一点">−</button><input type="text" id="pickChatByProb" min="0" max="100" inputmode="numeric"><button type="button" class="stp-max" data-stp="pickChatByProb" data-d="1" aria-label="多一点">+</button></label>
+            <p class="data-note">这一位留空＝跟随上面全站默认（灰字就是正在跟随的数）；填了只改这一位，填 0＝这一位从不。全站总闸关掉＝谁都不出。同一本会话 30 秒内最多一张，已偷过的句子不再偷，最多记 800 条。它是「回完之后」再补的一拍，不占 TA 这一轮的回复条数；已读不回、话没挤过来、通话中、主动发送都不会出这张卡。</p>
+          </div>
+        </div>
+
         <div class="setting-card fold" data-fold="askself">
           <button type="button" class="fold-hd"><span class="fold-tx"><span class="fold-ti">TA 自己标那两枚签</span><span class="fold-sum" id="sumAskSelf"></span></span><i class="fold-ar">›</i></button>
           <div class="fold-bd">
@@ -5201,6 +5212,7 @@
       <div class="check-row"><label class="check-item"><input type="checkbox" id="bubcssDeal"><span>聊天里递牌的纸牌卡也吃上面那段 CSS</span></label></div>
       <div class="check-row"><label class="check-item"><input type="checkbox" id="bubcssFav" checked><span>聊天里「TA 的收藏」那张回响卡也吃上面那段 CSS</span></label></div>
       <div class="check-row"><label class="check-item"><input type="checkbox" id="bubcssCjw" checked><span>聊天里那张「世界感知卡」也吃上面那段 CSS</span></label></div>
+      <div class="check-row"><label class="check-item"><input type="checkbox" id="bubcssWish" checked><span>「想收到的回复」和「拾取聊天记录」的卡片也吃上面那段 CSS</span></label></div>
       <p class="data-note">七枚都<b>出厂勾上</b>（递牌那张纸牌卡出厂不勾）＝问问TA／TA 想问你那两张卡、聊天里的占卜牌卡、邀请听歌的卡、「摘一句」、递牌那张纸牌卡、收藏回响卡与感知卡都跟着你这段气泡 CSS 一起改，卡里那些小字跟着你写的气泡字色走（黑底自动白字 · 白底自动黑字——这层自动美化随开关一起开合）。不勾任意一枚＝那一族回到自己的卡面（问问TA 那两张卡面永远走中性白，纸牌卡回到宣纸原样，感知卡回到玻璃卡面）。要单独管卡里的哪一格，直写 .ask-card · .taask-card · .dv-card · .cl-card · .lc-card · .dl-card · .favc-card · .cjw-card 也说得过；或者直接在下面「每种卡片单独一段 CSS」里给那一族写一段。上面那段 CSS 空着时这七枚不动任何东西。</p>
       <p class="data-note">旧版本这两张互动卡是「绕开」的出厂档，<b>现在改成默认一起吃</b>——老存档由 js/db.js 的一次性迁移翻上来，回头想不吃就点掉这一枚。</p>
     </div>
