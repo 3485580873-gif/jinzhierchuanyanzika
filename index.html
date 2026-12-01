@@ -18,7 +18,7 @@
        但要等 onload 回调才生效，而主包 2.9MB 解析时主线程被占住，
        回调排到 70 秒后才跑——前一分多钟整站没有样式（字特别大、排版散开）。
        直接 media="all"，样式一到就应用，不用等 JS。 -->
-  <link rel="stylesheet" href="dist/app.v28.3.98.css">
+  <link rel="stylesheet" href="dist/app.v28.3.99.css">
   <!-- v22.2.1 基线 · 开机前置：库名接管 / 图片地址钩子 / 数据库兼容层
        必须内联且在主包之前 —— 主包 defer，而库名接管要抢在它 open 之前生效。 -->
   <script>
@@ -497,7 +497,7 @@
 })();
 
   </script>
-  <script defer src="dist/app.v28.3.98.js"></script>
+  <script defer src="dist/app.v28.3.99.js"></script>
   <script defer src="feat_oss.v12.js"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -778,7 +778,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v28.3.98.css','dist/app.v28.3.98.js'];
+      var BOOT_FILES = ['dist/app.v28.3.99.css','dist/app.v28.3.99.js'];
 
 
 
@@ -3379,6 +3379,28 @@
         </div>
 
          
+        <div class="setting-card fold" data-fold="wishback">
+          <button type="button" class="fold-hd"><span class="fold-tx"><span class="fold-ti">想收到的回复</span><span class="fold-sum" id="mateWishBackSum"></span></span><i class="fold-ar">›</i></button>
+          <div class="fold-bd">
+            <div class="check-row"><label class="check-item"><input type="checkbox" id="wishBackOn"><span>TA 偶尔会把你以前说过的话捡回来<span style="display:block;font-size:11px;color:var(--muted)">小概率触发：TA 回完你这一句之后，从你在这本会话里发过的消息中随机挑 1~5 条，落一张卡。卡头随机是三种之一：「阿言 想收到的回复」「阿言 翻到了你说过的话」「阿言 想要更多字卡」，卡里存的是当时那几句话，原消息后来删了也照样读得出。只挑文字（纯图、表情包、语音不挑）；同一本会话 5 分钟内最多一张；群里署当轮开口那位。出厂开、20%。</span></span></label></div>
+            <label id="wishBackProbLab" class="mate-stp-row">触发概率（全站默认，%）<button type="button" class="stp-min" data-stp="wishBackProb" data-d="-1" aria-label="少一点">−</button><input type="text" id="wishBackProb" min="0" max="100" inputmode="numeric"><button type="button" class="stp-max" data-stp="wishBackProb" data-d="1" aria-label="多一点">+</button></label>
+             
+            <div class="setting-subhead">卡头三种的占比</div>
+            <label>想收到的回复（%）<input type="text" id="wishBackKReply" min="0" max="100" inputmode="numeric"></label>
+            <label>翻到了你说过的话（%）<input type="text" id="wishBackKFound" min="0" max="100" inputmode="numeric"></label>
+            <label>想要更多字卡（%）<input type="text" id="wishBackKMore" min="0" max="100" inputmode="numeric"></label>
+            <p class="data-note">三个数按比例抽，不必凑成 100（34∶33∶33 就是各三分之一）；某一档填 0＝不再出那一种，三格都填 0＝三种均分。卡头在落卡那一刻定死并随消息存下来，事后改这三格不会翻旧卡的脸。</p>
+             
+            <div class="setting-subhead">这一位 TA：<b id="wishBackWho">这一位</b></div>
+            <label class="mate-stp-row">这一位的触发概率（%）<button type="button" class="stp-min" data-stp="wishBackByProb" data-d="-1" aria-label="少一点">−</button><input type="text" id="wishBackByProb" min="0" max="100" inputmode="numeric"><button type="button" class="stp-max" data-stp="wishBackByProb" data-d="1" aria-label="多一点">+</button></label>
+            <label>这位的「想收到的回复」（%）<input type="text" id="wishBackKReplyBy" min="0" max="100" inputmode="numeric"></label>
+            <label>这位的「翻到了你说过的话」（%）<input type="text" id="wishBackKFoundBy" min="0" max="100" inputmode="numeric"></label>
+            <label>这位的「想要更多字卡」（%）<input type="text" id="wishBackKMoreBy" min="0" max="100" inputmode="numeric"></label>
+            <p class="data-note">这四格留空＝跟随上面那几格全站默认（框里的灰字就是正在跟随的数）；填了只改这一位。概率填 0 ＝这一位从不；上面那枚总闸关掉＝谁都不出。群里停在「本群」改的是这一群那一本，选中某位成员改的是他本人。</p>
+            <p class="data-note">这是「回完你之后」再补的一拍，不占 TA 这一轮的回复条数；填 0 ＝ 从不。已读不回、话没挤过来、主动发送都不会出这张卡。</p>
+          </div>
+        </div>
+
         <div class="setting-card fold" data-fold="askself">
           <button type="button" class="fold-hd"><span class="fold-tx"><span class="fold-ti">TA 自己标那两枚签</span><span class="fold-sum" id="sumAskSelf"></span></span><i class="fold-ar">›</i></button>
           <div class="fold-bd">
@@ -4075,12 +4097,22 @@
         <div class="ask-modal-body" id="askModalBody">
           <div class="ask-modal-head">
             <strong>问问TA</strong>
-            <button type="button" class="ask-modal-close" id="askClose" aria-label="关闭">×</button>
+            <span class="ask-head-acts">
+               
+              <button type="button" class="ask-set-btn" id="askSetBtn">设置</button>
+              <button type="button" class="ask-modal-close" id="askClose" aria-label="关闭">×</button>
+            </span>
           </div>
+           
+          <p class="ask-hint ask-top-note">当 TA 禁用了问问TA，长按聊天输入栏旁的问问TA图标可以强制打开</p>
+           
+          <div id="askEditBody">
           <div class="ask-kinds" role="tablist" aria-label="题目类型">
             <button type="button" class="ask-kind" data-kind="choice" role="tab">单选题</button>
             <button type="button" class="ask-kind" data-kind="multi" role="tab">多选题</button>
             <button type="button" class="ask-kind" data-kind="text" role="tab">文字题</button>
+            <button type="button" class="ask-kind" data-kind="score" role="tab">满意度</button>
+            <button type="button" class="ask-kind" data-kind="wish" role="tab">意愿度</button>
           </div>
            
           <p class="ask-hint" id="askHint"></p>
@@ -4139,11 +4171,84 @@
                 <button type="button" class="ask-time-unit" data-unit="m" role="tab">分钟</button>
               </div>
             </div>
+             
+            <div class="ask-pickmax-row" id="askRandRow">
+              <input type="text" id="askRandMin" class="ask-time-num" inputmode="numeric" maxlength="4" value="2" aria-label="随机最快" autocomplete="off">
+              <span class="ask-pickmax-unit ask-rand-dash">~</span>
+              <input type="text" id="askRandMax" class="ask-time-num" inputmode="numeric" maxlength="4" value="8" aria-label="随机最慢" autocomplete="off">
+              <div class="ask-time-units" id="askRandUnits" role="tablist" aria-label="随机区间单位">
+                <button type="button" class="ask-time-unit" data-unit="s" data-active role="tab">秒</button>
+                <button type="button" class="ask-time-unit" data-unit="m" role="tab">分钟</button>
+              </div>
+            </div>
+            <p class="ask-hint" id="askTimeRandTip">在这一段里随抽，不跟随「回复节奏」里那一格</p>
           </div>
+           
            
           <div class="ask-hist" id="askHistBox" hidden>
             <button type="button" class="ask-hist-head" id="askHistToggle">历史记录 <em class="ask-sub" id="askHistCount"></em><i class="ask-hist-arr" aria-hidden="true"></i></button>
             <div class="ask-hist-list" id="askHistList" hidden></div>
+          </div>
+          </div> 
+           
+          <div id="askSetBody" hidden>
+            <div class="ask-set-head">
+              <strong>问问TA · 设置</strong>
+              <button type="button" class="ask-set-back" id="askSetBack" aria-label="返回编辑">‹ 返回</button>
+            </div>
+            <p class="ask-hint">这几样默认都开着，概率随你调；改完当场生效，下一道题就用新档。</p>
+            <div class="ask-field" id="askNaBox">
+              <span class="ask-label">没回答 <em class="ask-sub">TA 可能不回答你的问题</em></span>
+              <label class="ask-keep ask-na-keep">
+                <span class="ask-keep-tx">允许 TA 不回答<em class="ask-sub">没回答时题目与答案留在面板里，方便重新提问</em></span>
+                <input type="checkbox" id="askNaOn" aria-label="允许 TA 不回答">
+              </label>
+              <div class="ask-pickmax-row" id="askNaProbRow">
+                <input type="text" id="askNaProb" class="ask-time-num" inputmode="numeric" maxlength="3" value="20" aria-label="不回答的概率（%）" autocomplete="off">
+                <span class="ask-pickmax-unit">% 概率不回答</span>
+              </div>
+            </div>
+            <div class="ask-field" id="askSayBox">
+              <span class="ask-label">已回答的状态语 <em class="ask-sub">TA 答完题偶发一句小话</em></span>
+              <label class="ask-keep ask-na-keep">
+                <span class="ask-keep-tx">回答后带一句状态语<em class="ask-sub">从「想贴贴、耳朵飞飞、假装听了、逗逗你…」里随抽一句落在卡片上</em></span>
+                <input type="checkbox" id="askSayOn" aria-label="回答后带一句状态语">
+              </label>
+              <div class="ask-pickmax-row" id="askSayProbRow">
+                <input type="text" id="askSayProb" class="ask-time-num" inputmode="numeric" maxlength="3" value="20" aria-label="回答带状态语的概率（%）" autocomplete="off">
+                <span class="ask-pickmax-unit">% 概率出现</span>
+              </div>
+            </div>
+             
+            <div class="ask-field" id="askCalmBox">
+              <span class="ask-label">静心提示 <em class="ask-sub">偶发地劝你稍后再问</em></span>
+              <label class="ask-keep ask-na-keep">
+                <span class="ask-keep-tx">偶尔拒绝收下这道题<em class="ask-sub">命中时 TA 说「还需静心再试一次」，题留在面板里，稍后再发</em></span>
+                <input type="checkbox" id="askCalmOn" aria-label="偶尔拒绝收下这道题">
+              </label>
+              <div class="ask-pickmax-row" id="askCalmProbRow">
+                <input type="text" id="askCalmProb" class="ask-time-num" inputmode="numeric" maxlength="3" value="20" aria-label="静心提示的概率（%）" autocomplete="off">
+                <span class="ask-pickmax-unit">% 概率拦截</span>
+              </div>
+            </div>
+            <div class="ask-field" id="askBanBox">
+              <span class="ask-label">禁用问 TA <em class="ask-sub">TA 偶尔生气，一段时间不让问</em></span>
+              <label class="ask-keep ask-na-keep">
+                <span class="ask-keep-tx">偶尔禁用一段时间<em class="ask-sub">命中时 1~15 分钟随机禁用，期间打不开问 TA，到点自动恢复</em></span>
+                <input type="checkbox" id="askBanOn" aria-label="偶尔禁用一段时间">
+              </label>
+              <div class="ask-pickmax-row" id="askBanProbRow">
+                <input type="text" id="askBanProb" class="ask-time-num" inputmode="numeric" maxlength="3" value="10" aria-label="禁用的概率（%）" autocomplete="off">
+                <span class="ask-pickmax-unit">% 概率禁用</span>
+              </div>
+            </div>
+          </div>
+           
+          <div class="ask-reask-row" id="askReaskRow" hidden>
+            <button type="button" class="ask-reask" id="askReask">
+              <span class="ask-reask-tx">重新提问上一个问题</span>
+              <em class="ask-sub">没答的那道题用文字再问一次，TA 会用文字回答你</em>
+            </button>
           </div>
         </div>
          
