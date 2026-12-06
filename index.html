@@ -18,7 +18,7 @@
        但要等 onload 回调才生效，而主包 2.9MB 解析时主线程被占住，
        回调排到 70 秒后才跑——前一分多钟整站没有样式（字特别大、排版散开）。
        直接 media="all"，样式一到就应用，不用等 JS。 -->
-  <link rel="stylesheet" href="dist/app.v28.3.117.css">
+  <link rel="stylesheet" href="dist/app.v28.3.118.css">
   <!-- v22.2.1 基线 · 开机前置：库名接管 / 图片地址钩子 / 数据库兼容层
        必须内联且在主包之前 —— 主包 defer，而库名接管要抢在它 open 之前生效。 -->
   <script>
@@ -497,7 +497,7 @@
 })();
 
   </script>
-  <script defer src="dist/app.v28.3.117.js"></script>
+  <script defer src="dist/app.v28.3.118.js"></script>
   <script defer src="feat_oss.v13.js"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -778,7 +778,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v28.3.117.css','dist/app.v28.3.117.js'];
+      var BOOT_FILES = ['dist/app.v28.3.118.css','dist/app.v28.3.118.js'];
 
 
 
@@ -3165,7 +3165,7 @@
               <div class="ap-row" id="apTimeGapRow" hidden><span>间隔</span><div class="contact-chip-row" style="margin:0" id="apTimeGap"><button type="button" class="contact-chip" data-v="1">1 分</button><button type="button" class="contact-chip" data-v="3">3 分</button><button type="button" class="contact-chip" data-v="5">5 分</button><button type="button" class="contact-chip" data-v="10">10 分</button><button type="button" class="contact-chip" data-v="30">30 分</button><button type="button" class="contact-chip" data-v="60">1 小时</button></div></div>
                
               <div class="ap-row"><span>消息时间</span><div class="contact-chip-row" style="margin:0" data-ap-set="showTime"><button type="button" class="contact-chip" data-v="on">显示</button><button type="button" class="contact-chip" data-v="off">隐藏</button></div></div>
-              <p class="data-note">「头像下方」只对对方生效（我方消息没有头像，时间照旧在气泡下方）。「时间气泡」＝时间贴在气泡内侧、与气泡同一行垂直居中。「消息上方居中」与「时间分隔线」会在消息上方让出一行。位置微调用下面那两根杆。⚠「消息时间」停在「隐藏」时，这八种样式全都没有可见效果（改的就是那行字）——先调回「显示」。「显示频率」停在「按间隔」时同理：一段连续对话里只有头一条带着时间，想看八档的长相就先把频率调回「每条都显示」（或翻到隔了很久的那一条）。
+              <p class="data-note">「头像下方」对我方和对方都生效：时间落到各自头像下方（我方在右侧头像下）。「时间气泡」＝时间贴在气泡内侧、与气泡同一行垂直居中。「消息上方居中」与「时间分隔线」会在消息上方让出一行。位置微调用下面那两根杆。⚠「消息时间」停在「隐藏」时，这八种样式全都没有可见效果（改的就是那行字）——先调回「显示」。「显示频率」停在「按间隔」时同理：一段连续对话里只有头一条带着时间，想看八档的长相就先把频率调回「每条都显示」（或翻到隔了很久的那一条）。
             </div>
              
             <div class="ap-sec">
