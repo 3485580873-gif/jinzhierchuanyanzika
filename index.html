@@ -18,7 +18,7 @@
        但要等 onload 回调才生效，而主包 2.9MB 解析时主线程被占住，
        回调排到 70 秒后才跑——前一分多钟整站没有样式（字特别大、排版散开）。
        直接 media="all"，样式一到就应用，不用等 JS。 -->
-  <link rel="stylesheet" href="dist/app.v28.3.120.css">
+  <link rel="stylesheet" href="dist/app.v28.3.121.css">
   <!-- v22.2.1 基线 · 开机前置：库名接管 / 图片地址钩子 / 数据库兼容层
        必须内联且在主包之前 —— 主包 defer，而库名接管要抢在它 open 之前生效。 -->
   <script>
@@ -340,12 +340,15 @@
             var frec = res[2];
             var fap = tree.appearance || (tree.appearance = {});
             var fcur = fap.customFontCss;
-            if (frec && typeof frec.css === 'string' && frec.css
-              && (!fcur || fcur === FONT_REF)) {
+            /* v28.3.121 · 本体若被旧版(v120)误写成 seg 引用，那就是真没有本体了。
+               不能拿引用当本体回填（会让 _cfApply 兜底也读不到 data:）。 */
+            var _fvalid = !!(frec && typeof frec.css === 'string' && frec.css
+              && frec.css !== FONT_REF);
+            if (_fvalid && (!fcur || fcur === FONT_REF)) {
               fap.customFontCss = frec.css;
               if (!fap.customFontName && frec.name) fap.customFontName = frec.name;
               fontSig = frec.css.length + ':' + frec.css.slice(-48);
-            } else if (fcur === FONT_REF && (!frec || !frec.css)) {
+            } else if (fcur === FONT_REF && !_fvalid) {
               fap.customFontCss = '';
               fap._fontLost = 1;
               fontSig = '';
@@ -460,18 +463,24 @@
     try {
       var _fap = tree && tree.appearance;
       var _fcss = (_fap && typeof _fap.customFontCss === 'string') ? _fap.customFontCss : '';
-      var _fsig = _fcss ? (_fcss.length + ':' + _fcss.slice(-48)) : '';
-      if (_fsig !== fontSig) {
-        /* 指纹要等事务真的提交了才前进：中途 abort 时不能假装写成功了，
-           否则下一次就不会重试，字体永远落不了盘。 */
-        tx.addEventListener('complete', function () { fontSig = _fsig; });
-        if (_fcss) {
-          tx.objectStore(STORE).put({
-            _fs: 1, _savedAt: at, sig: _fsig, css: _fcss,
-            name: (_fap.customFontName || '')
-          }, FONT_KEY);
-        } else {
-          tx.objectStore(STORE).delete(FONT_KEY);
+      /* v28.3.121 · v120 把内存字体剥成 seg://font 引用后，本体已在 IDB __FONT__。
+         这里绝不能把这几个字符当"新字体"写回去 —— 那会覆盖掉 21MB 本体，
+         重进时 merge 读到引用、_cfApply 兜底也不是 data:，字体就真丢了。
+         引用态 = 本体没变：整段跳过，既不写 IDB 也不动 fontSig。 */
+      if (_fcss !== FONT_REF) {
+        var _fsig = _fcss ? (_fcss.length + ':' + _fcss.slice(-48)) : '';
+        if (_fsig !== fontSig) {
+          /* 指纹要等事务真的提交了才前进：中途 abort 时不能假装写成功了，
+             否则下一次就不会重试，字体永远落不了盘。 */
+          tx.addEventListener('complete', function () { fontSig = _fsig; });
+          if (_fcss) {
+            tx.objectStore(STORE).put({
+              _fs: 1, _savedAt: at, sig: _fsig, css: _fcss,
+              name: (_fap.customFontName || '')
+            }, FONT_KEY);
+          } else {
+            tx.objectStore(STORE).delete(FONT_KEY);
+          }
         }
       }
     } catch (e) {}
@@ -497,7 +506,7 @@
 })();
 
   </script>
-  <script defer src="dist/app.v28.3.120.js"></script>
+  <script defer src="dist/app.v28.3.121.js"></script>
   <script defer src="feat_oss.v13.js"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -778,7 +787,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v28.3.120.css','dist/app.v28.3.120.js'];
+      var BOOT_FILES = ['dist/app.v28.3.121.css','dist/app.v28.3.121.js'];
 
 
 
