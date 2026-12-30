@@ -248,7 +248,7 @@ function minBytesFor(key) {
 }
 // 这一版做过一次「清空代码账本」的抢救：中毒的机器不清就永远好不了。
 // 换一个值＝再做一次全量重下（别轻易改，改一次所有用户下次开站重下 3MB）。
-const PURGE_TAG = 'repair-2026-11-06-codeintegrity';
+const PURGE_TAG = 'repair-2026-12-30-oss-v15';
 const META_CACHE = 'ordinal-meta';
 
 // 量一份缓存件够不够长。读 blob 是解压后大小，与 minBytesFor 同一口径。
@@ -282,6 +282,8 @@ async function purgeCodeOnce() {
     // 只删量出来不够长的那些：全清＝所有人下次开站重下 3MB，没必要。
     for (const rq of await code.keys()) {
       try {
+        /* v28.3.128 · 云端模块换名 v13/v14 -> v15：旧件一律清掉，避免任何路径继续跑旧代码 */
+        if (/\/feat_oss\.v[^/]+\.js$/.test(canon(rq.url))) { await code.delete(rq); continue; }
         const r = await code.match(rq);
         if (!r) continue;
         const n = (await r.clone().blob()).size;
@@ -290,12 +292,8 @@ async function purgeCodeOnce() {
     }
     // 导航账本里那张半截页也要清：它是白屏最直接的来源，留着就等于没救。
     try {
-      const nav = await caches.open(NAV_CACHE);
-      for (const rq of await nav.keys()) {
-        let ok = false;
-        try { const r = await nav.match(rq); ok = r ? htmlWhole(await r.clone().text()) : true; } catch (e) { ok = true; }
-        if (!ok) await nav.delete(rq);
-      }
+      /* 这次连旧版完整入口一起清空，强制重下 v28.3.128 入口（指向 feat_oss.v15.js） */
+      await caches.delete(NAV_CACHE);
     } catch (e) {}
     await meta.put('/__code_purge_tag__', new Response(PURGE_TAG));
   } catch (e) {}
